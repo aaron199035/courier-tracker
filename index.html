@@ -1491,6 +1491,86 @@
       }, 2400);
     }
 
+    /* GPS Tagging */
+    async function reverseGeocode(lat, lng) {
+      const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Reverse geocode request failed");
+      const data = await res.json();
+      const a = data.address || {};
+      const short = a.suburb || a.neighbourhood || a.city || a.town || a.village || a.hamlet || a.county || "";
+      let place = short;
+      if (!place && data.display_name) {
+        place = data.display_name.split(",").slice(0, 2).join(",").trim();
+      }
+      if (place.length > 42) place = place.slice(0, 42).trimEnd() + "…";
+      return place;
+    }
+
+    async function tagGPS() {
+      const btn = document.getElementById("gpsBtn");
+      const badge = document.getElementById("gpsBadge");
+      const originalHtml = btn.innerHTML;
+
+      if (!("geolocation" in navigator)) {
+        showToast("Geolocation is not supported on this device", "error");
+        return;
+      }
+      if (!window.isSecureContext && !["localhost", "127.0.0.1"].includes(location.hostname)) {
+        showToast("GPS needs a secure connection — open this app over HTTPS", "error");
+        return;
+      }
+
+      // "Getting GPS..." state
+      btn.disabled = true;
+      btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" opacity="0.35"/><path d="M21 12a9 9 0 0 0-9-9"/></svg> Getting GPS...`;
+      badge.style.display = "inline-flex";
+      badge.textContent = "📡 Getting GPS...";
+
+      const restoreBtn = () => {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      };
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(4));
+          const lng = Number(pos.coords.longitude.toFixed(4));
+          currentGps = { lat, lng };
+
+          badge.textContent = `📍 ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+          restoreBtn();
+          showToast("GPS location tagged", "success");
+
+          try {
+            const place = await reverseGeocode(lat, lng);
+            if (place && currentGps && currentGps.lat === lat && currentGps.lng === lng) {
+              badge.textContent = `📍 ${lat.toFixed(4)}, ${lng.toFixed(4)} · ${place}`;
+            }
+          } catch {
+            // Reverse geocode failed — coordinates stay on the badge
+          }
+        },
+        (err) => {
+          restoreBtn();
+          let msg;
+          if (err.code === err.PERMISSION_DENIED) {
+            msg = "Location permission denied — allow location access for this site";
+          } else if (err.code === err.POSITION_UNAVAILABLE) {
+            msg = "Position unavailable — GPS signal or network issue";
+          } else if (err.code === err.TIMEOUT) {
+            msg = "GPS timed out after 10s — try again in the open";
+          } else {
+            msg = "GPS lookup failed";
+          }
+          badge.style.display = "inline-flex";
+          badge.textContent = "⚠️ " + msg;
+          showToast(msg, "error");
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
     /* Storage Helpers */
     function loadSettings() {
       try {
