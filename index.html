@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UK Courier Profit & HMRC Tracker (2026/27)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      max-width: 600px;
+      margin-inline: auto;
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn-primary { background: var(--accent); color: #0b1220; }
+    .btn-secondary { background: #334155; color: var(--text); margin-top: 8px; }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stat {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); }
+    .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+    .green { color: var(--green); }
+    .shift-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .shift-item:last-child { border-bottom: none; }
+    .shift-meta { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+    .del-btn {
+      background: transparent;
+      color: var(--red);
+      width: auto;
+      padding: 6px 10px;
+      margin: 0;
+      font-size: 0.85rem;
+    }
+    .empty { color: var(--muted); font-size: 0.85rem; text-align: center; padding: 12px 0; }
+  </style>
+</head>
+<body>
+  <h1>UK Courier Profit & HMRC Tracker</h1>
+  <div class="sub">2026/27 Tax Year • 55p/mile (first 10,000 mi) • 25p/mile after</div>
+
+  <div class="card">
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Total Net Profit</div>
+        <div class="stat-val green" id="statProfit">£0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Avg Hourly Net</div>
+        <div class="stat-val" id="statHourly">£0.00/hr</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Business Miles</div>
+        <div class="stat-val" id="statMiles">0 mi</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">HMRC Allowance</div>
+        <div class="stat-val" id="statHmrc">£0.00</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <div>
+        <label for="date">Date</label>
+        <input type="date" id="date" />
+      </div>
+      <div>
+        <label for="platform">Platform</label>
+        <select id="platform">
+          <option value="Relay">Relay</option>
+          <option value="Evri">Evri</option>
+          <option value="DPD">DPD</option>
+          <option value="Amazon Flex">Amazon Flex</option>
+          <option value="Yodel">Yodel</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div>
+        <label for="hours">Hours Worked</label>
+        <input type="number" id="hours" step="0.25" min="0" placeholder="e.g. 5.5" />
+      </div>
+      <div>
+        <label for="pay">Gross Pay (£)</label>
+        <input type="number" id="pay" step="0.01" min="0" placeholder="e.g. 95.00" />
+      </div>
+      <div>
+        <label for="miles">Business Miles</label>
+        <input type="number" id="miles" step="0.1" min="0" placeholder="e.g. 42" />
+      </div>
+      <div>
+        <label for="expenses">Fuel / Parking (£)</label>
+        <input type="number" id="expenses" step="0.01" min="0" placeholder="e.g. 12.00" />
+      </div>
+    </div>
+    <button class="btn-primary" onclick="addShift()">Log Shift</button>
+    <button class="btn-secondary" onclick="exportCSV()">Export HMRC CSV</button>
+  </div>
+
+  <div class="card">
+    <div style="font-weight: 600; margin-bottom: 6px;">Logged Shifts</div>
+    <div id="shiftList" class="empty">No shifts logged yet.</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "uk_courier_shifts_v1";
+    const dateInput = document.getElementById("date");
+    dateInput.value = new Date().toISOString().split("T")[0];
+
+    function loadShifts() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    }
+
+    function saveShifts(shifts) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(shifts));
+    }
+
+    function calcHmrcAllowance(totalMiles) {
+      const tier1 = Math.min(totalMiles, 10000) * 0.55;
+      const tier2 = Math.max(0, totalMiles - 10000) * 0.25;
+      return tier1 + tier2;
+    }
+
+    function addShift() {
+      const date = document.getElementById("date").value;
+      const platform = document.getElementById("platform").value;
+      const hours = parseFloat(document.getElementById("hours").value) || 0;
+      const pay = parseFloat(document.getElementById("pay").value) || 0;
+      const miles = parseFloat(document.getElementById("miles").value) || 0;
+      const expenses = parseFloat(document.getElementById("expenses").value) || 0;
+
+      if (!date || hours <= 0 || pay <= 0) {
+        alert("Please enter a date, hours worked, and gross pay.");
+        return;
+      }
+
+      const shifts = loadShifts();
+      shifts.unshift({ id: Date.now(), date, platform, hours, pay, miles, expenses });
+      saveShifts(shifts);
+
+      document.getElementById("hours").value = "";
+      document.getElementById("pay").value = "";
+      document.getElementById("miles").value = "";
+      document.getElementById("expenses").value = "";
+      render();
+    }
+
+    function deleteShift(id) {
+      const shifts = loadShifts().filter(s => s.id !== id);
+      saveShifts(shifts);
+      render();
+    }
+
+    function render() {
+      const shifts = loadShifts();
+      const totalPay = shifts.reduce((a, s) => a + s.pay, 0);
+      const totalExpenses = shifts.reduce((a, s) => a + s.expenses, 0);
+      const totalHours = shifts.reduce((a, s) => a + s.hours, 0);
+      const totalMiles = shifts.reduce((a, s) => a + s.miles, 0);
+      const netProfit = totalPay - totalExpenses;
+      const avgHourly = totalHours > 0 ? netProfit / totalHours : 0;
+      const hmrc = calcHmrcAllowance(totalMiles);
+
+      document.getElementById("statProfit").textContent = `£${netProfit.toFixed(2)}`;
+      document.getElementById("statHourly").textContent = `£${avgHourly.toFixed(2)}/hr`;
+      document.getElementById("statMiles").textContent = `${totalMiles.toFixed(1)} mi`;
+      document.getElementById("statHmrc").textContent = `£${hmrc.toFixed(2)}`;
+
+      const list = document.getElementById("shiftList");
+      if (!shifts.length) {
+        list.className = "empty";
+        list.textContent = "No shifts logged yet.";
+        return;
+      }
+
+      list.className = "";
+      list.innerHTML = shifts.map(s => {
+        const net = s.pay - s.expenses;
+        const hr = s.hours > 0 ? net / s.hours : 0;
+        return `
+          <div class="shift-item">
+            <div>
+              <strong>${s.platform}</strong> • ${s.date}
+              <div class="shift-meta">${s.hours}h • ${s.miles} mi • £${s.pay.toFixed(2)} gross • £${hr.toFixed(2)}/hr net</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <strong class="green">£${net.toFixed(2)}</strong>
+              <button class="del-btn" onclick="deleteShift(${s.id})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function exportCSV() {
+      const shifts = loadShifts();
+      if (!shifts.length) {
+        alert("No shifts to export yet.");
+        return;
+      }
+      const header = "Date,Platform,Hours,Gross Pay (£),Fuel/Parking (£),Net Profit (£),Hourly Net (£),Business Miles\n";
+      const rows = shifts.map(s => {
+        const net = (s.pay - s.expenses).toFixed(2);
+        const hr = s.hours > 0 ? ((s.pay - s.expenses) / s.hours).toFixed(2) : "0.00";
+        return `${s.date},${s.platform},${s.hours},${s.pay.toFixed(2)},${s.expenses.toFixed(2)},${net},${hr},${s.miles}`;
+      }).join("\n");
+
+      const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "uk-courier-hmrc-2026-27.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    render();
+  </script>
+</body>
+</html>
