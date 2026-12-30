@@ -2,178 +2,1544 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UK Courier Profit & HMRC Tracker (2026/27)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
+  <title>UK Courier Profit & HMRC Tracker (2026/27 Pro)</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --red: #ef4444;
-      --border: #334155;
+      --bg: #09090b;
+      --surface: #121215;
+      --surface-elevated: #18181b;
+      --border: #27272a;
+      --border-hover: #3f3f46;
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.28);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.28);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.12);
+      --rose-border: rgba(244, 63, 94, 0.28);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.12);
+      --sky-border: rgba(56, 189, 248, 0.28);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --nav-height: 70px;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--text);
-      max-width: 600px;
-      margin-inline: auto;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
-    h1 { font-size: 1.35rem; margin: 0 0 4px; }
-    .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-bottom: calc(var(--nav-height) + 28px);
+    }
+
+    .app-container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 16px 24px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 4px 2px;
+    }
+
+    .app-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pro-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: var(--sky-bg);
+      color: var(--sky);
+      border: 1px solid var(--sky-border);
+    }
+
+    .tax-year-label {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    /* Views */
+    .tab-view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Segmented Toggle */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
       margin-bottom: 16px;
     }
-    .grid {
+
+    .segmented.cols-3 {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-elevated);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-hover);
+    }
+
+    /* Form Elements */
+    .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
     }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
     input, select {
       width: 100%;
-      padding: 10px;
-      border-radius: 8px;
+      background: var(--bg);
       border: 1px solid var(--border);
-      background: #0b1220;
+      border-radius: var(--radius-sm);
       color: var(--text);
       font-size: 0.95rem;
+      font-weight: 500;
+      padding: 12px 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      appearance: none;
+      -webkit-appearance: none;
     }
-    button {
+
+    input:focus, select:focus {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+    }
+
+    input::placeholder {
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+
+    /* Buttons */
+    .btn {
       width: 100%;
-      padding: 12px;
       border: none;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       font-size: 0.95rem;
       font-weight: 600;
+      padding: 14px 16px;
       cursor: pointer;
-      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
     }
-    .btn-primary { background: var(--accent); color: #0b1220; }
-    .btn-secondary { background: #334155; color: var(--text); margin-top: 8px; }
-    .stats {
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #052e16;
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--sky);
+      border: 1px dashed var(--sky-border);
+      padding: 11px 14px;
+      font-size: 0.85rem;
+    }
+
+    /* Auto-cost preview box */
+    .preview-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+    }
+
+    .preview-strip .muted {
+      color: var(--text-muted);
+    }
+
+    .preview-strip .val {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* GPS Badge */
+    .gps-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .gps-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      white-space: nowrap;
+    }
+
+    /* Quick chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:active, .chip.active {
+      background: var(--sky-bg);
+      color: var(--sky);
+      border-color: var(--sky-border);
+    }
+
+    /* Verdict Card */
+    .verdict-card {
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .verdict-card.good {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+    }
+
+    .verdict-card.amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .verdict-card.skip {
+      background: var(--rose-bg);
+      border-color: var(--rose-border);
+    }
+
+    .verdict-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .good .verdict-pill { background: var(--emerald); color: #052e16; }
+    .amber .verdict-pill { background: var(--amber); color: #451a03; }
+    .skip .verdict-pill { background: var(--rose); color: #fff1f2; }
+
+    .verdict-rate {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 4px;
+    }
+
+    .good .verdict-rate { color: var(--emerald); }
+    .amber .verdict-rate { color: var(--amber); }
+    .skip .verdict-rate { color: var(--rose); }
+
+    .verdict-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .verdict-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.76rem;
+    }
+
+    .verdict-breakdown .b-label {
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .verdict-breakdown .b-val {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Stats Hero */
+    .hero-card {
+      background: linear-gradient(145deg, #121215 0%, #16181d 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .hero-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .hero-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--emerald);
+      line-height: 1.1;
+    }
+
+    .tax-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      padding: 7px 11px;
+      border-radius: 12px;
+    }
+
+    .tax-pill span:first-child {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--amber);
+    }
+
+    .tax-pill span:last-child {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 1px;
+    }
+
+    .hero-bottom {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
-    .stat {
-      background: #0b1220;
+
+    .mini-stat-label {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-bottom: 2px;
+    }
+
+    .mini-stat-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    /* HMRC Comparison */
+    .hmrc-box {
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      position: relative;
     }
-    .stat-label { font-size: 0.75rem; color: var(--muted); }
-    .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
-    .green { color: var(--green); }
-    .shift-item {
+
+    .hmrc-box.winner {
+      border-color: var(--emerald-border);
+      background: var(--emerald-bg);
+    }
+
+    .winner-badge {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--emerald);
+      color: #052e16;
+      margin-bottom: 6px;
+    }
+
+    .hmrc-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 4px 0 2px;
+    }
+
+    .hmrc-note {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Efficiency Row */
+    .eff-tile {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .eff-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .eff-label {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+    }
+
+    /* Leaderboard */
+    .leader-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
-      font-size: 0.88rem;
     }
-    .shift-item:last-child { border-bottom: none; }
-    .shift-meta { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
-    .del-btn {
+
+    .leader-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .platform-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    /* Recent Shifts */
+    .shift-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .shift-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .shift-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .shift-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .shift-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .shift-meta {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .shift-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .shift-money {
+      text-align: right;
+    }
+
+    .shift-net {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .shift-hr {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
       background: transparent;
-      color: var(--red);
-      width: auto;
-      padding: 6px 10px;
-      margin: 0;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover, .icon-btn:active {
+      color: var(--rose);
+      border-color: var(--rose-border);
+      background: var(--rose-bg);
+    }
+
+    /* Maintenance */
+    .maint-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+
+    .maint-miles {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--sky);
+    }
+
+    .maint-miles.warn { color: var(--amber); }
+    .maint-miles.urgent { color: var(--rose); }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--sky), var(--emerald));
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Toggle Check Row */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--sky);
+      cursor: pointer;
+      appearance: auto;
+      -webkit-appearance: auto;
+    }
+
+    /* Receipt Thumbnail */
+    .receipt-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .receipt-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    /* Modal (Shareable Earnings Card) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 300;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .share-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(155deg, #18181b 0%, #09090b 100%);
+      border: 1px solid var(--border-hover);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      text-align: center;
+    }
+
+    .share-net {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--emerald);
+      line-height: 1.05;
+      margin: 12px 0 4px;
+    }
+
+    .share-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 18px 0;
+      padding: 14px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .share-grid .s-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .share-grid .s-lbl {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 20px 10px;
+      color: var(--text-dim);
       font-size: 0.85rem;
     }
-    .empty { color: var(--muted); font-size: 0.85rem; text-align: center; padding: 12px 0; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: rgba(18, 18, 21, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      z-index: 100;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 520px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 1.9;
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+    }
+
+    .nav-btn.active svg {
+      color: var(--sky);
+    }
+
+    /* Toast Message Box (No alert()) */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border-hover);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+
+    .toast.success {
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    /* Print / PDF Summary Styles */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #09090b !important;
+        padding: 0 !important;
+      }
+      .app-container, .bottom-nav, .toast {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+        padding: 24px;
+        font-family: system-ui, -apple-system, sans-serif;
+        color: #111827;
+      }
+      .p-header {
+        border-bottom: 2px solid #111827;
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+      }
+      .p-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .p-box {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 12px;
+      }
+      .p-box small {
+        color: #6b7280;
+        font-size: 11px;
+        display: block;
+      }
+      .p-box strong {
+        font-size: 18px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      th, td {
+        border: 1px solid #e5e7eb;
+        padding: 8px;
+        text-align: left;
+      }
+      th {
+        background: #f3f4f6;
+      }
+    }
   </style>
 </head>
 <body>
-  <h1>UK Courier Profit & HMRC Tracker</h1>
-  <div class="sub">2026/27 Tax Year • 55p/mile (first 10,000 mi) • 25p/mile after</div>
+  <div id="toast" class="toast"></div>
 
-  <div class="card">
-    <div class="stats">
-      <div class="stat">
-        <div class="stat-label">Total Net Profit</div>
-        <div class="stat-val green" id="statProfit">£0.00</div>
+  <div class="app-container">
+    <!-- App Header -->
+    <header class="app-header">
+      <div>
+        <div class="app-title">
+          Courier Profit <span class="pro-badge">Pro</span>
+        </div>
+        <div class="tax-year-label">UK HMRC 2026/27 • 55p / 25p Mileage</div>
       </div>
-      <div class="stat">
-        <div class="stat-label">Avg Hourly Net</div>
-        <div class="stat-val" id="statHourly">£0.00/hr</div>
+      <div class="tax-year-label" id="headerVehicleLabel">Petrol • 45 mpg</div>
+    </header>
+
+    <!-- ===================== TAB 1: LOG ===================== -->
+    <section id="tab-log" class="tab-view active">
+      <div class="segmented" role="tablist">
+        <button class="seg-btn active" id="subtab-btn-shift" onclick="switchLogMode('shift')">Log Shift</button>
+        <button class="seg-btn" id="subtab-btn-offer" onclick="switchLogMode('offer')">Offer Check</button>
       </div>
-      <div class="stat">
-        <div class="stat-label">Business Miles</div>
-        <div class="stat-val" id="statMiles">0 mi</div>
+
+      <!-- Log Shift Form -->
+      <div id="mode-shift">
+        <div class="card">
+          <div class="grid-2">
+            <div class="field">
+              <label for="s-date">Date</label>
+              <input type="date" id="s-date" />
+            </div>
+            <div class="field">
+              <label for="s-platform">Platform</label>
+              <select id="s-platform">
+                <option value="Relay">Relay</option>
+                <option value="Evri">Evri</option>
+                <option value="DPD">DPD</option>
+                <option value="Amazon Flex">Amazon Flex</option>
+                <option value="Yodel">Yodel</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="s-hours">Hours Worked</label>
+              <input type="number" id="s-hours" inputmode="decimal" step="0.25" min="0" placeholder="e.g. 5.5" />
+            </div>
+            <div class="field">
+              <label for="s-pay">Gross Pay (£)</label>
+              <input type="number" id="s-pay" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 95.00" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="s-miles">Business Miles</label>
+              <input type="number" id="s-miles" inputmode="decimal" step="0.1" min="0" placeholder="e.g. 42" oninput="updateShiftPreview()" />
+            </div>
+            <div class="field">
+              <label for="s-stops">Stops (opt)</label>
+              <input type="number" id="s-stops" inputmode="numeric" step="1" min="0" placeholder="e.g. 48" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="s-parcels">Parcels (opt)</label>
+              <input type="number" id="s-parcels" inputmode="numeric" step="1" min="0" placeholder="e.g. 62" />
+            </div>
+            <div class="field">
+              <label for="s-override">Expenses Override (£)</label>
+              <input type="number" id="s-override" inputmode="decimal" step="0.01" min="0" placeholder="Auto-calc if blank" oninput="updateShiftPreview()" />
+            </div>
+          </div>
+
+          <label class="toggle-row" for="s-ulez">
+            <div>
+              <div style="font-size:0.84rem;font-weight:600;color:var(--text);">ULEZ / Clean Air Zone</div>
+              <div style="font-size:0.7rem;color:var(--text-dim);">Adds £<span id="ulezRateLabel">12.50</span> to shift costs</div>
+            </div>
+            <input type="checkbox" id="s-ulez" onchange="updateShiftPreview()" />
+          </label>
+
+          <div class="preview-strip">
+            <span class="muted">Est. <span id="previewFuelType">Fuel</span> + Zone Cost</span>
+            <span class="val" id="previewFuelCost">£0.00</span>
+          </div>
+
+          <div class="field">
+            <label for="s-note">Receipt Note / Photo (optional)</label>
+            <div class="grid-2">
+              <input type="text" id="s-note" placeholder="e.g. Shell fuel" />
+              <input type="file" id="s-receipt" accept="image/*" style="padding:9px;font-size:0.76rem;" onchange="handleReceiptUpload(event)" />
+            </div>
+            <div id="receiptPreview" class="receipt-preview" style="display:none;">
+              <img id="receiptThumb" class="receipt-thumb" alt="Receipt preview" />
+              <span style="font-size:0.74rem;color:var(--emerald);flex:1;">Receipt attached</span>
+              <button type="button" class="icon-btn" onclick="clearReceipt()" aria-label="Remove receipt">✕</button>
+            </div>
+          </div>
+
+          <div class="gps-row">
+            <button type="button" class="btn btn-ghost" onclick="tagGPS()" id="gpsBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              Tag GPS Location
+            </button>
+            <div id="gpsBadge" class="gps-badge" style="display:none;"></div>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="logShift()">Log Shift</button>
+        </div>
       </div>
-      <div class="stat">
-        <div class="stat-label">HMRC Allowance</div>
-        <div class="stat-val" id="statHmrc">£0.00</div>
+
+      <!-- Offer Check (Pre-Shift Calculator) -->
+      <div id="mode-offer" style="display:none;">
+        <div class="card">
+          <div class="card-title">
+            <span>Pre-Shift Calculator</span>
+            <span id="offerTargetLabel" style="color: var(--sky);">Target £14/hr</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="o-pay">Offer Pay (£)</label>
+              <input type="number" id="o-pay" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 65" oninput="calcOffer()" />
+            </div>
+            <div class="field">
+              <label for="o-hours">Est. Hours</label>
+              <input type="number" id="o-hours" inputmode="decimal" step="0.25" min="0" placeholder="e.g. 4" oninput="calcOffer()" />
+            </div>
+            <div class="field">
+              <label for="o-miles">Est. Miles</label>
+              <input type="number" id="o-miles" inputmode="decimal" step="0.1" min="0" placeholder="e.g. 55" oninput="calcOffer()" />
+            </div>
+            <div class="field">
+              <label for="o-stops">Est. Stops (opt)</label>
+              <input type="number" id="o-stops" inputmode="numeric" step="1" min="0" placeholder="e.g. 40" oninput="calcOffer()" />
+            </div>
+          </div>
+        </div>
+
+        <div id="verdictCard" class="verdict-card">
+          <div class="verdict-pill" id="verdictPill">Enter Offer</div>
+          <div class="verdict-rate" id="verdictRate">£0.00/hr</div>
+          <div class="verdict-sub" id="verdictSub">Real net rate after fuel/EV & wear reserve</div>
+          <div class="verdict-breakdown">
+            <div>
+              <div class="b-label">Fuel / EV</div>
+              <div class="b-val" id="vbFuel">£0.00</div>
+            </div>
+            <div>
+              <div class="b-label">Wear Reserve</div>
+              <div class="b-val" id="vbWear">£0.00</div>
+            </div>
+            <div>
+              <div class="b-label">Net Profit</div>
+              <div class="b-val" id="vbNet">£0.00</div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <!-- ===================== TAB 2: STATS ===================== -->
+    <section id="tab-stats" class="tab-view">
+      <!-- Weekly Income Goal Bar -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:6px;">
+          <span>Weekly Income Goal</span>
+          <span id="goalPctText" style="color:var(--emerald);">0%</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <strong style="font-size:1.1rem;" id="goalCurrentText">£0.00</strong>
+          <span style="font-size:0.76rem;color:var(--text-dim);">Target: £<span id="goalTargetText">450</span></span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="goalProgressFill" style="width:0%;"></div>
+        </div>
+      </div>
+
+      <!-- Hero Summary -->
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">Total Net Profit</div>
+            <div class="hero-value" id="statProfit">£0.00</div>
+          </div>
+          <div class="tax-pill">
+            <span id="statTaxPct">Tax Pot (20%)</span>
+            <span id="statTaxPot">£0.00</span>
+          </div>
+        </div>
+        <div class="hero-bottom">
+          <div>
+            <div class="mini-stat-label">Real Avg Hourly Net</div>
+            <div class="mini-stat-val" id="statHourly">£0.00/hr</div>
+          </div>
+          <div>
+            <div class="mini-stat-label">Business Miles</div>
+            <div class="mini-stat-val" id="statMiles">0.0 mi</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary" style="margin-top:14px;padding:10px;" onclick="openShareCard()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Share Today's Earnings Card
+        </button>
+      </div>
+
+      <!-- HMRC 2026/27 Comparison -->
+      <div class="card">
+        <div class="card-title">HMRC 2026/27 Comparison</div>
+        <div class="grid-2">
+          <div class="hmrc-box" id="boxMileage">
+            <div id="badgeMileage" class="winner-badge" style="display:none;">Better Option</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);font-weight:600;">Simplified Mileage</div>
+            <div class="hmrc-val" id="valMileage">£0.00</div>
+            <div class="hmrc-note">55p (10k) / 25p after</div>
+          </div>
+          <div class="hmrc-box" id="boxActual">
+            <div id="badgeActual" class="winner-badge" style="display:none;">Better Option</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);font-weight:600;">Actual Costs</div>
+            <div class="hmrc-val" id="valActual">£0.00</div>
+            <div class="hmrc-note">Fuel/EV + Wear/Other</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Efficiency Metrics -->
+      <div class="card">
+        <div class="card-title">Efficiency Metrics</div>
+        <div class="grid-2" style="gap:10px;">
+          <div class="eff-tile">
+            <div class="eff-val" id="effPayStop">£0.00</div>
+            <div class="eff-label">£ / Stop</div>
+          </div>
+          <div class="eff-tile">
+            <div class="eff-val" id="effPayParcel">£0.00</div>
+            <div class="eff-label">£ / Parcel</div>
+          </div>
+          <div class="eff-tile">
+            <div class="eff-val" id="effStopsHr">0.0</div>
+            <div class="eff-label">Stops / Hr</div>
+          </div>
+          <div class="eff-tile">
+            <div class="eff-val" id="effProfitMile">£0.00</div>
+            <div class="eff-label">Profit / Mi</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Best Platform Leaderboard -->
+      <div class="card">
+        <div class="card-title">Best Platform (Net £/hr)</div>
+        <div id="leaderboard" class="empty-state">Log a shift to compare platforms.</div>
+      </div>
+
+      <!-- Recent Shifts -->
+      <div class="card">
+        <div class="card-title">Recent Shifts</div>
+        <div id="shiftList" class="empty-state">No shifts logged yet.</div>
+      </div>
+
+      <!-- Quick Exports -->
+      <div class="card">
+        <div class="card-title">Export & Tax Summary</div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-emerald" style="font-size:0.85rem;padding:12px;" onclick="exportCSV()">Export CSV</button>
+          <button type="button" class="btn btn-secondary" style="font-size:0.85rem;padding:12px;" onclick="printSummary()">Print / PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: VEHICLE ===================== -->
+    <section id="tab-vehicle" class="tab-view">
+      <div class="card">
+        <div class="card-title">UK Car / Van Preset</div>
+        <div class="field">
+          <label for="v-preset">Select Vehicle Model</label>
+          <select id="v-preset" onchange="applyVehiclePreset()">
+            <option value="custom">Custom Vehicle</option>
+            <option value="corsa14">Vauxhall Corsa 1.4 (Petrol • 45 mpg)</option>
+            <option value="fiesta10">Ford Fiesta 1.0 EcoBoost (Petrol • 49 mpg)</option>
+            <option value="yaris">Toyota Yaris Hybrid (Petrol • 64 mpg)</option>
+            <option value="prius">Toyota Prius Hybrid (Petrol • 60 mpg)</option>
+            <option value="golf16">VW Golf 1.6 TDI (Diesel • 56 mpg)</option>
+            <option value="transit">Ford Transit Custom (Diesel • 36 mpg)</option>
+            <option value="vivaro">Vauxhall Vivaro (Diesel • 38 mpg)</option>
+            <option value="sprinter">Mercedes Sprinter (Diesel • 29 mpg)</option>
+            <option value="leaf">Nissan Leaf (EV • 3.8 mi/kWh)</option>
+            <option value="mg4">MG4 EV (EV • 3.6 mi/kWh)</option>
+          </select>
+        </div>
+
+        <div class="segmented cols-3" style="margin-top:12px;">
+          <button class="seg-btn" id="fuel-btn-petrol" onclick="setFuelType('petrol')">Petrol</button>
+          <button class="seg-btn" id="fuel-btn-diesel" onclick="setFuelType('diesel')">Diesel</button>
+          <button class="seg-btn" id="fuel-btn-ev" onclick="setFuelType('ev')">EV</button>
+        </div>
+
+        <!-- Petrol / Diesel Fields -->
+        <div id="fields-ice">
+          <div class="grid-2">
+            <div class="field">
+              <label for="v-mpg">Efficiency (MPG)</label>
+              <input type="number" id="v-mpg" inputmode="decimal" step="0.1" min="1" oninput="saveSettings()" />
+            </div>
+            <div class="field">
+              <label for="v-price-litre">Pump Price (£ / Litre)</label>
+              <input type="number" id="v-price-litre" inputmode="decimal" step="0.01" min="0" oninput="saveSettings()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- EV Fields -->
+        <div id="fields-ev" style="display:none;">
+          <div class="grid-2">
+            <div class="field">
+              <label for="v-mi-kwh">Efficiency (mi / kWh)</label>
+              <input type="number" id="v-mi-kwh" inputmode="decimal" step="0.1" min="0.5" oninput="saveSettings()" />
+            </div>
+            <div class="field">
+              <label for="v-kwh-pence">Rate (pence / kWh)</label>
+              <input type="number" id="v-kwh-pence" inputmode="decimal" step="0.1" min="0" oninput="saveSettings()" />
+            </div>
+          </div>
+          <div class="chip-row">
+            <button type="button" class="chip" onclick="setEvRate(7)">Home Off-Peak (7p)</button>
+            <button type="button" class="chip" onclick="setEvRate(65)">Rapid Public (65p)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-World MPG Calibrator -->
+      <div class="card" id="calibratorCard">
+        <div class="card-title">Real-World MPG Calibrator</div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="cal-spend">Fuel (£)</label>
+            <input type="number" id="cal-spend" inputmode="decimal" step="0.01" placeholder="40" />
+          </div>
+          <div class="field">
+            <label for="cal-price">£ / Litre</label>
+            <input type="number" id="cal-price" inputmode="decimal" step="0.01" placeholder="1.39" />
+          </div>
+          <div class="field">
+            <label for="cal-miles">Miles</label>
+            <input type="number" id="cal-miles" inputmode="decimal" step="1" placeholder="240" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary" style="padding:10px;font-size:0.84rem;" onclick="calibrateMPG()">Calculate & Apply Real MPG</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Profit, Goal & Tax Targets</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="v-goal">Weekly Net Goal (£)</label>
+            <input type="number" id="v-goal" inputmode="decimal" step="10" min="10" oninput="saveSettings()" />
+          </div>
+          <div class="field">
+            <label for="v-ulez">ULEZ / CAZ Rate (£)</label>
+            <input type="number" id="v-ulez" inputmode="decimal" step="0.5" min="0" oninput="saveSettings()" />
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="v-wear">Wear (p/mi)</label>
+            <input type="number" id="v-wear" inputmode="decimal" step="1" min="0" oninput="saveSettings()" />
+          </div>
+          <div class="field">
+            <label for="v-tax">Tax Pot (%)</label>
+            <input type="number" id="v-tax" inputmode="decimal" step="1" min="0" max="60" oninput="saveSettings()" />
+          </div>
+          <div class="field">
+            <label for="v-target">Min £/hr</label>
+            <input type="number" id="v-target" inputmode="decimal" step="0.5" min="1" oninput="saveSettings()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">MOT, Tax & Service Countdown</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="v-odo">Current Odometer (mi)</label>
+            <input type="number" id="v-odo" inputmode="numeric" step="1" min="0" placeholder="e.g. 64200" oninput="saveSettings()" />
+          </div>
+          <div class="field">
+            <label for="v-service">Next Service (mi)</label>
+            <input type="number" id="v-service" inputmode="numeric" step="1" min="0" placeholder="e.g. 70000" oninput="saveSettings()" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="v-mot">Next MOT / Tax Due Date</label>
+          <input type="date" id="v-mot" oninput="saveSettings()" />
+        </div>
+        <div class="maint-status">
+          <span style="font-size:0.82rem;color:var(--text-muted);">Service Miles Left</span>
+          <span class="maint-miles" id="maintRemaining">—</span>
+        </div>
+        <div class="maint-status">
+          <span style="font-size:0.82rem;color:var(--text-muted);">MOT Days Left</span>
+          <span class="maint-miles" id="motDaysLeft">—</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Maintenance Countdown</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="v-odo">Current Odometer (mi)</label>
+            <input type="number" id="v-odo" inputmode="numeric" step="1" min="0" placeholder="e.g. 64200" oninput="saveSettings()" />
+          </div>
+          <div class="field">
+            <label for="v-service">Next Service / MOT (mi)</label>
+            <input type="number" id="v-service" inputmode="numeric" step="1" min="0" placeholder="e.g. 70000" oninput="saveSettings()" />
+          </div>
+        </div>
+        <div class="maint-status">
+          <span style="font-size:0.82rem;color:var(--text-muted);">Miles Remaining</span>
+          <span class="maint-miles" id="maintRemaining">—</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Export & Tax Summary</div>
+        <div style="display:grid;gap:10px;">
+          <button type="button" class="btn btn-emerald" onclick="exportCSV()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export HMRC CSV
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="printSummary()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print / Save PDF Summary
+          </button>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <div class="card">
-    <div class="grid">
-      <div>
-        <label for="date">Date</label>
-        <input type="date" id="date" />
-      </div>
-      <div>
-        <label for="platform">Platform</label>
-        <select id="platform">
-          <option value="Relay">Relay</option>
-          <option value="Evri">Evri</option>
-          <option value="DPD">DPD</option>
-          <option value="Amazon Flex">Amazon Flex</option>
-          <option value="Yodel">Yodel</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
-      <div>
-        <label for="hours">Hours Worked</label>
-        <input type="number" id="hours" step="0.25" min="0" placeholder="e.g. 5.5" />
-      </div>
-      <div>
-        <label for="pay">Gross Pay (£)</label>
-        <input type="number" id="pay" step="0.01" min="0" placeholder="e.g. 95.00" />
-      </div>
-      <div>
-        <label for="miles">Business Miles</label>
-        <input type="number" id="miles" step="0.1" min="0" placeholder="e.g. 42" />
-      </div>
-      <div>
-        <label for="expenses">Fuel / Parking (£)</label>
-        <input type="number" id="expenses" step="0.01" min="0" placeholder="e.g. 12.00" />
-      </div>
+  <!-- Fixed 3-Tab Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <div class="nav-inner">
+      <button class="nav-btn active" id="nav-log" onclick="switchTab('log')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Log
+      </button>
+      <button class="nav-btn" id="nav-stats" onclick="switchTab('stats')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Stats
+      </button>
+      <button class="nav-btn" id="nav-vehicle" onclick="switchTab('vehicle')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+        Vehicle
+      </button>
     </div>
-    <button class="btn-primary" onclick="addShift()">Log Shift</button>
-    <button class="btn-secondary" onclick="exportCSV()">Export HMRC CSV</button>
-  </div>
+  </nav>
 
-  <div class="card">
-    <div style="font-weight: 600; margin-bottom: 6px;">Logged Shifts</div>
-    <div id="shiftList" class="empty">No shifts logged yet.</div>
+  <!-- Printable Accountant Summary -->
+  <div id="printArea" class="print-only"></div>
+
+  <!-- Shareable Earnings Card Modal -->
+  <div id="shareModal" class="modal-backdrop" onclick="if(event.target===this) closeShareCard()">
+    <div class="share-card">
+      <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--sky);">Courier Profit Pro</div>
+      <div id="shareDateLabel" style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Today's Summary</div>
+      <div class="share-net" id="shareNet">£0.00</div>
+      <div style="font-size:0.82rem;color:var(--text-muted);">Net Profit</div>
+      <div class="share-grid">
+        <div>
+          <div class="s-val" id="shareHr">£0.00</div>
+          <div class="s-lbl">Per Hour</div>
+        </div>
+        <div>
+          <div class="s-val" id="shareStops">0</div>
+          <div class="s-lbl">Stops</div>
+        </div>
+        <div>
+          <div class="s-val" id="shareMiles">0 mi</div>
+          <div class="s-lbl">Miles</div>
+        </div>
+      </div>
+      <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:16px;">Screenshot to share your shift stats</div>
+      <button type="button" class="btn btn-secondary" onclick="closeShareCard()">Close</button>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "uk_courier_shifts_v1";
-    const dateInput = document.getElementById("date");
-    dateInput.value = new Date().toISOString().split("T")[0];
+    const SHIFTS_KEY = "uk_courier_pro_shifts_v2";
+    const SETTINGS_KEY = "uk_courier_pro_settings_v2";
+
+    const VEHICLE_PRESETS = {
+      corsa14: { fuelType: "petrol", mpg: 45, wearPence: 9 },
+      fiesta10: { fuelType: "petrol", mpg: 49, wearPence: 9 },
+      yaris: { fuelType: "petrol", mpg: 64, wearPence: 8 },
+      prius: { fuelType: "petrol", mpg: 60, wearPence: 8 },
+      golf16: { fuelType: "diesel", mpg: 56, wearPence: 10 },
+      transit: { fuelType: "diesel", mpg: 36, wearPence: 14 },
+      vivaro: { fuelType: "diesel", mpg: 38, wearPence: 13 },
+      sprinter: { fuelType: "diesel", mpg: 29, wearPence: 16 },
+      leaf: { fuelType: "ev", miPerKwh: 3.8, wearPence: 7 },
+      mg4: { fuelType: "ev", miPerKwh: 3.6, wearPence: 7 }
+    };
+
+    const DEFAULT_SETTINGS = {
+      preset: "custom",
+      fuelType: "petrol", // 'petrol' | 'diesel' | 'ev'
+      mpg: 45,
+      pricePerLitre: 1.39,
+      miPerKwh: 3.5,
+      ratePence: 7,
+      wearPence: 10,
+      taxPct: 20,
+      targetHourly: 14,
+      weeklyGoal: 450,
+      ulezRate: 12.50,
+      odometer: 0,
+      nextService: 0,
+      motDate: ""
+    };
+
+    let currentGps = null;
+    let currentReceiptData = null;
+
+    /* Toast Helper (replaces alert()) */
+    let toastTimer;
+    function showToast(msg, type = "") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast show" + (type ? " " + type : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.className = "toast";
+      }, 2400);
+    }
+
+    /* Storage Helpers */
+    function loadSettings() {
+      try {
+        return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") };
+      } catch {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
 
     function loadShifts() {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      try {
+        return JSON.parse(localStorage.getItem(SHIFTS_KEY) || "[]");
+      } catch {
+        return [];
+      }
     }
 
     function saveShifts(shifts) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(shifts));
+      localStorage.setItem(SHIFTS_KEY, JSON.stringify(shifts));
+    }
+
+    /* Navigation */
+    function switchTab(tab) {
+      ["log", "stats", "vehicle"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
+        document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
+      });
+      if (tab === "stats") renderStats();
+      if (tab === "log") {
+        updateShiftPreview();
+        calcOffer();
+      }
+    }
+
+    function switchLogMode(mode) {
+      const isShift = mode === "shift";
+      document.getElementById("mode-shift").style.display = isShift ? "block" : "none";
+      document.getElementById("mode-offer").style.display = isShift ? "none" : "block";
+      document.getElementById("subtab-btn-shift").classList.toggle("active", isShift);
+      document.getElementById("subtab-btn-offer").classList.toggle("active", !isShift);
+      if (!isShift) calcOffer();
+    }
+
+    /* Fuel / EV Cost Calculation */
+    function calcEnergyCost(miles, settings = loadSettings()) {
+      if (!miles || miles <= 0) return 0;
+      if (settings.fuelType === "ev") {
+        const eff = Math.max(0.1, Number(settings.miPerKwh) || 3.5);
+        const rate = Math.max(0, Number(settings.ratePence) || 0) / 100;
+        return (miles / eff) * rate;
+      }
+      const mpg = Math.max(1, Number(settings.mpg) || 45);
+      const ppl = Math.max(0, Number(settings.pricePerLitre) || 0);
+      return (miles / mpg) * 4.54609 * ppl;
     }
 
     function calcHmrcAllowance(totalMiles) {
@@ -182,100 +1548,515 @@
       return tier1 + tier2;
     }
 
-    function addShift() {
-      const date = document.getElementById("date").value;
-      const platform = document.getElementById("platform").value;
-      const hours = parseFloat(document.getElementById("hours").value) || 0;
-      const pay = parseFloat(document.getElementById("pay").value) || 0;
-      const miles = parseFloat(document.getElementById("miles").value) || 0;
-      const expenses = parseFloat(document.getElementById("expenses").value) || 0;
+    /* Settings UI & Persistence */
+    function applySettingsToUI() {
+      const s = loadSettings();
+      document.getElementById("v-preset").value = s.preset || "custom";
+      ["petrol", "diesel", "ev"].forEach(ft => {
+        document.getElementById(`fuel-btn-${ft}`).classList.toggle("active", s.fuelType === ft);
+      });
+      document.getElementById("fields-ice").style.display = s.fuelType === "ev" ? "none" : "block";
+      document.getElementById("fields-ev").style.display = s.fuelType === "ev" ? "block" : "none";
+      document.getElementById("calibratorCard").style.display = s.fuelType === "ev" ? "none" : "block";
+
+      document.getElementById("v-mpg").value = s.mpg;
+      document.getElementById("v-price-litre").value = s.pricePerLitre;
+      document.getElementById("v-mi-kwh").value = s.miPerKwh;
+      document.getElementById("v-kwh-pence").value = s.ratePence;
+      document.getElementById("v-wear").value = s.wearPence;
+      document.getElementById("v-tax").value = s.taxPct;
+      document.getElementById("v-target").value = s.targetHourly;
+      document.getElementById("v-goal").value = s.weeklyGoal;
+      document.getElementById("v-ulez").value = s.ulezRate;
+      document.getElementById("v-odo").value = s.odometer || "";
+      document.getElementById("v-service").value = s.nextService || "";
+      document.getElementById("v-mot").value = s.motDate || "";
+
+      const headerLabel = s.fuelType === "ev"
+        ? `EV • ${s.miPerKwh} mi/kWh`
+        : `${s.fuelType === "diesel" ? "Diesel" : "Petrol"} • ${s.mpg} mpg`;
+      document.getElementById("headerVehicleLabel").textContent = headerLabel;
+      document.getElementById("previewFuelType").textContent = s.fuelType === "ev" ? "EV" : "Fuel";
+      document.getElementById("offerTargetLabel").textContent = `Target £${Number(s.targetHourly).toFixed(0)}/hr`;
+      document.getElementById("ulezRateLabel").textContent = Number(s.ulezRate || 12.5).toFixed(2);
+      document.getElementById("goalTargetText").textContent = Number(s.weeklyGoal || 450).toFixed(0);
+
+      updateMaintenanceUI(s);
+      updateShiftPreview();
+      calcOffer();
+    }
+
+    function applyVehiclePreset() {
+      const key = document.getElementById("v-preset").value;
+      const s = loadSettings();
+      s.preset = key;
+      if (VEHICLE_PRESETS[key]) {
+        const p = VEHICLE_PRESETS[key];
+        s.fuelType = p.fuelType;
+        if (p.mpg) s.mpg = p.mpg;
+        if (p.miPerKwh) s.miPerKwh = p.miPerKwh;
+        if (p.wearPence) s.wearPence = p.wearPence;
+        showToast("Vehicle specs applied", "success");
+      }
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+      applySettingsToUI();
+    }
+
+    function calibrateMPG() {
+      const spend = parseFloat(document.getElementById("cal-spend").value) || 0;
+      const price = parseFloat(document.getElementById("cal-price").value) || loadSettings().pricePerLitre;
+      const miles = parseFloat(document.getElementById("cal-miles").value) || 0;
+      if (spend <= 0 || price <= 0 || miles <= 0) {
+        showToast("Enter fuel £, £/L, and miles", "error");
+        return;
+      }
+      const litres = spend / price;
+      const gallons = litres / 4.54609;
+      const realMpg = Number((miles / gallons).toFixed(1));
+      const s = loadSettings();
+      s.mpg = realMpg;
+      s.pricePerLitre = price;
+      s.preset = "custom";
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+      applySettingsToUI();
+      showToast(`Real MPG updated: ${realMpg}`, "success");
+    }
+
+    function setFuelType(type) {
+      const s = loadSettings();
+      s.fuelType = type;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+      applySettingsToUI();
+    }
+
+    function setEvRate(pence) {
+      document.getElementById("v-kwh-pence").value = pence;
+      saveSettings();
+      showToast(`EV rate set to ${pence}p/kWh`, "success");
+    }
+
+    function saveSettings() {
+      const s = loadSettings();
+      s.mpg = parseFloat(document.getElementById("v-mpg").value) || DEFAULT_SETTINGS.mpg;
+      s.pricePerLitre = parseFloat(document.getElementById("v-price-litre").value) || 0;
+      s.miPerKwh = parseFloat(document.getElementById("v-mi-kwh").value) || DEFAULT_SETTINGS.miPerKwh;
+      s.ratePence = parseFloat(document.getElementById("v-kwh-pence").value) || 0;
+      s.wearPence = parseFloat(document.getElementById("v-wear").value) || 0;
+      s.taxPct = parseFloat(document.getElementById("v-tax").value) || 0;
+      s.targetHourly = parseFloat(document.getElementById("v-target").value) || DEFAULT_SETTINGS.targetHourly;
+      s.weeklyGoal = parseFloat(document.getElementById("v-goal").value) || DEFAULT_SETTINGS.weeklyGoal;
+      s.ulezRate = parseFloat(document.getElementById("v-ulez").value) || 0;
+      s.odometer = parseFloat(document.getElementById("v-odo").value) || 0;
+      s.nextService = parseFloat(document.getElementById("v-service").value) || 0;
+      s.motDate = document.getElementById("v-mot").value || "";
+
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+      applySettingsToUI();
+    }
+
+    function updateMaintenanceUI(s) {
+      const el = document.getElementById("maintRemaining");
+      if (!s.nextService || !s.odometer) {
+        el.textContent = "—";
+        el.className = "maint-miles";
+      } else {
+        const rem = Math.round(s.nextService - s.odometer);
+        el.textContent = rem >= 0 ? `${rem.toLocaleString()} mi` : `${Math.abs(rem).toLocaleString()} mi overdue`;
+        el.className = "maint-miles" + (rem <= 0 ? " urgent" : rem <= 1000 ? " warn" : "");
+      }
+
+      const motEl = document.getElementById("motDaysLeft");
+      if (!s.motDate) {
+        motEl.textContent = "—";
+        motEl.className = "maint-miles";
+      } else {
+        const diffMs = new Date(s.motDate + "T00:00:00") - new Date(new Date().toDateString());
+        const days = Math.round(diffMs / 86400000);
+        motEl.textContent = days >= 0 ? `${days} days` : `${Math.abs(days)}d overdue`;
+        motEl.className = "maint-miles" + (days <= 0 ? " urgent" : days <= 30 ? " warn" : "");
+      }
+    }
+
+    /* Receipt Photo Handling */
+    function handleReceiptUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 1500000) {
+        showToast("Image too large (max 1.5MB)", "error");
+        event.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = e => {
+        currentReceiptData = e.target.result;
+        document.getElementById("receiptThumb").src = currentReceiptData;
+        document.getElementById("receiptPreview").style.display = "flex";
+        showToast("Receipt attached", "success");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearReceipt() {
+      currentReceiptData = null;
+      document.getElementById("s-receipt").value = "";
+      document.getElementById("receiptPreview").style.display = "none";
+    }
+
+    /* Log Shift */
+    function updateShiftPreview() {
+      const miles = parseFloat(document.getElementById("s-miles").value) || 0;
+      const overrideVal = document.getElementById("s-override").value.trim();
+      const ulez = document.getElementById("s-ulez").checked ? Number(loadSettings().ulezRate || 12.5) : 0;
+      const baseCost = overrideVal !== "" ? Math.max(0, parseFloat(overrideVal) || 0) : calcEnergyCost(miles);
+      document.getElementById("previewFuelCost").textContent = `£${(baseCost + ulez).toFixed(2)}`;
+    }
+
+    function logShift() {
+      const date = document.getElementById("s-date").value;
+      const platform = document.getElementById("s-platform").value;
+      const hours = parseFloat(document.getElementById("s-hours").value) || 0;
+      const pay = parseFloat(document.getElementById("s-pay").value) || 0;
+      const miles = parseFloat(document.getElementById("s-miles").value) || 0;
+      const stops = parseInt(document.getElementById("s-stops").value, 10) || 0;
+      const parcels = parseInt(document.getElementById("s-parcels").value, 10) || 0;
+      const note = document.getElementById("s-note").value.trim();
+      const ulezChecked = document.getElementById("s-ulez").checked;
+      const overrideVal = document.getElementById("s-override").value.trim();
 
       if (!date || hours <= 0 || pay <= 0) {
-        alert("Please enter a date, hours worked, and gross pay.");
+        showToast("Enter date, hours, and gross pay", "error");
         return;
       }
 
+      const settings = loadSettings();
+      const autoEnergy = calcEnergyCost(miles, settings);
+      const ulezFee = ulezChecked ? Number(settings.ulezRate || 12.5) : 0;
+      const expense = (overrideVal !== "" ? Math.max(0, parseFloat(overrideVal) || 0) : autoEnergy) + ulezFee;
+      const wear = miles * ((Number(settings.wearPence) || 0) / 100);
+
       const shifts = loadShifts();
-      shifts.unshift({ id: Date.now(), date, platform, hours, pay, miles, expenses });
+      shifts.unshift({
+        id: Date.now(),
+        date,
+        platform,
+        hours,
+        pay,
+        miles,
+        stops,
+        parcels,
+        note,
+        ulez: ulezChecked,
+        receipt: currentReceiptData,
+        expense: Number(expense.toFixed(2)),
+        wear: Number(wear.toFixed(2)),
+        gps: currentGps
+      });
       saveShifts(shifts);
 
-      document.getElementById("hours").value = "";
-      document.getElementById("pay").value = "";
-      document.getElementById("miles").value = "";
-      document.getElementById("expenses").value = "";
-      render();
+      // Increment odometer automatically if user tracks it
+      if (settings.odometer > 0 && miles > 0) {
+        settings.odometer = Math.round(settings.odometer + miles);
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      }
+
+      // Reset inputs
+      document.getElementById("s-hours").value = "";
+      document.getElementById("s-pay").value = "";
+      document.getElementById("s-miles").value = "";
+      document.getElementById("s-stops").value = "";
+      document.getElementById("s-parcels").value = "";
+      document.getElementById("s-note").value = "";
+      document.getElementById("s-override").value = "";
+      document.getElementById("s-ulez").checked = false;
+      clearReceipt();
+      currentGps = null;
+      document.getElementById("gpsBadge").style.display = "none";
+      updateShiftPreview();
+      applySettingsToUI();
+      showToast("Shift logged", "success");
     }
 
     function deleteShift(id) {
       const shifts = loadShifts().filter(s => s.id !== id);
       saveShifts(shifts);
-      render();
+      renderStats();
+      showToast("Shift removed");
     }
 
-    function render() {
+    /* Offer Check Calculator */
+    function calcOffer() {
+      const pay = parseFloat(document.getElementById("o-pay").value) || 0;
+      const hours = parseFloat(document.getElementById("o-hours").value) || 0;
+      const miles = parseFloat(document.getElementById("o-miles").value) || 0;
+      const s = loadSettings();
+
+      const fuel = calcEnergyCost(miles, s);
+      const wear = miles * ((Number(s.wearPence) || 0) / 100);
+      const net = pay - fuel - wear;
+      const rate = hours > 0 ? net / hours : 0;
+
+      const card = document.getElementById("verdictCard");
+      const pill = document.getElementById("verdictPill");
+      const rateEl = document.getElementById("verdictRate");
+      const subEl = document.getElementById("verdictSub");
+
+      document.getElementById("vbFuel").textContent = `£${fuel.toFixed(2)}`;
+      document.getElementById("vbWear").textContent = `£${wear.toFixed(2)}`;
+      document.getElementById("vbNet").textContent = `£${net.toFixed(2)}`;
+
+      if (pay <= 0 || hours <= 0) {
+        card.className = "verdict-card";
+        pill.textContent = "Enter Offer";
+        rateEl.textContent = "£0.00/hr";
+        subEl.textContent = "Real net rate after fuel/EV & wear reserve";
+        return;
+      }
+
+      const target = Number(s.targetHourly) || 14;
+      rateEl.textContent = `£${rate.toFixed(2)}/hr`;
+
+      if (rate >= target) {
+        card.className = "verdict-card good";
+        pill.textContent = "Take It";
+        subEl.textContent = `Beats your £${target.toFixed(2)}/hr target`;
+      } else if (rate >= target * 0.8) {
+        card.className = "verdict-card amber";
+        pill.textContent = "Borderline";
+        subEl.textContent = `Slightly under your £${target.toFixed(2)}/hr target`;
+      } else {
+        card.className = "verdict-card skip";
+        pill.textContent = "Skip";
+        subEl.textContent = `Well below your £${target.toFixed(2)}/hr target`;
+      }
+    }
+
+    /* Stats Rendering */
+    function renderStats() {
       const shifts = loadShifts();
-      const totalPay = shifts.reduce((a, s) => a + s.pay, 0);
-      const totalExpenses = shifts.reduce((a, s) => a + s.expenses, 0);
-      const totalHours = shifts.reduce((a, s) => a + s.hours, 0);
-      const totalMiles = shifts.reduce((a, s) => a + s.miles, 0);
+      const s = loadSettings();
+
+      const totalPay = shifts.reduce((a, x) => a + x.pay, 0);
+      const totalExpenses = shifts.reduce((a, x) => a + x.expense, 0);
+      const totalWear = shifts.reduce((a, x) => a + (x.wear || 0), 0);
+      const totalHours = shifts.reduce((a, x) => a + x.hours, 0);
+      const totalMiles = shifts.reduce((a, x) => a + x.miles, 0);
+      const totalStops = shifts.reduce((a, x) => a + (x.stops || 0), 0);
+      const totalParcels = shifts.reduce((a, x) => a + (x.parcels || 0), 0);
+
       const netProfit = totalPay - totalExpenses;
       const avgHourly = totalHours > 0 ? netProfit / totalHours : 0;
-      const hmrc = calcHmrcAllowance(totalMiles);
+      const taxPot = Math.max(0, netProfit * ((Number(s.taxPct) || 20) / 100));
+
+      // Weekly Income Goal Bar (last 7 days)
+      const weekAgo = new Date();
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      const weekNet = shifts
+        .filter(x => new Date(x.date + "T00:00:00") >= weekAgo)
+        .reduce((a, x) => a + (x.pay - x.expense), 0);
+      const goal = Math.max(1, Number(s.weeklyGoal) || 450);
+      const pct = Math.min(100, Math.round((weekNet / goal) * 100));
+      document.getElementById("goalCurrentText").textContent = `£${weekNet.toFixed(2)}`;
+      document.getElementById("goalPctText").textContent = `${pct}%`;
+      document.getElementById("goalProgressFill").style.width = `${pct}%`;
 
       document.getElementById("statProfit").textContent = `£${netProfit.toFixed(2)}`;
       document.getElementById("statHourly").textContent = `£${avgHourly.toFixed(2)}/hr`;
       document.getElementById("statMiles").textContent = `${totalMiles.toFixed(1)} mi`;
-      document.getElementById("statHmrc").textContent = `£${hmrc.toFixed(2)}`;
+      document.getElementById("statTaxPct").textContent = `Tax Pot (${s.taxPct}%)`;
+      document.getElementById("statTaxPot").textContent = `£${taxPot.toFixed(2)}`;
 
-      const list = document.getElementById("shiftList");
+      // HMRC Comparison
+      const hmrcMileage = calcHmrcAllowance(totalMiles);
+      const actualCosts = totalExpenses + totalWear;
+      document.getElementById("valMileage").textContent = `£${hmrcMileage.toFixed(2)}`;
+      document.getElementById("valActual").textContent = `£${actualCosts.toFixed(2)}`;
+
+      const mileageBetter = hmrcMileage >= actualCosts;
+      document.getElementById("boxMileage").classList.toggle("winner", totalMiles > 0 && mileageBetter);
+      document.getElementById("badgeMileage").style.display = totalMiles > 0 && mileageBetter ? "inline-block" : "none";
+      document.getElementById("boxActual").classList.toggle("winner", actualCosts > 0 && !mileageBetter);
+      document.getElementById("badgeActual").style.display = actualCosts > 0 && !mileageBetter ? "inline-block" : "none";
+
+      // Efficiency
+      document.getElementById("effPayStop").textContent = totalStops > 0 ? `£${(totalPay / totalStops).toFixed(2)}` : "£0.00";
+      document.getElementById("effPayParcel").textContent = totalParcels > 0 ? `£${(totalPay / totalParcels).toFixed(2)}` : "£0.00";
+      document.getElementById("effStopsHr").textContent = totalHours > 0 ? (totalStops / totalHours).toFixed(1) : "0.0";
+      document.getElementById("effProfitMile").textContent = totalMiles > 0 ? `£${(netProfit / totalMiles).toFixed(2)}` : "£0.00";
+
+      // Best Platform Leaderboard
+      const lb = document.getElementById("leaderboard");
       if (!shifts.length) {
-        list.className = "empty";
-        list.textContent = "No shifts logged yet.";
-        return;
+        lb.className = "empty-state";
+        lb.textContent = "Log a shift to compare platforms.";
+      } else {
+        const grouped = {};
+        shifts.forEach(x => {
+          if (!grouped[x.platform]) grouped[x.platform] = { net: 0, hours: 0, count: 0 };
+          grouped[x.platform].net += x.pay - x.expense;
+          grouped[x.platform].hours += x.hours;
+          grouped[x.platform].count += 1;
+        });
+        const ranked = Object.entries(grouped)
+          .map(([name, d]) => ({ name, hr: d.hours > 0 ? d.net / d.hours : 0, count: d.count }))
+          .sort((a, b) => b.hr - a.hr);
+
+        lb.className = "";
+        lb.innerHTML = ranked.map((r, i) => `
+          <div class="leader-row">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:0.78rem;color:var(--text-dim);font-weight:700;width:18px;">#${i + 1}</span>
+              <span class="platform-tag">${r.name}</span>
+              <span style="font-size:0.72rem;color:var(--text-dim);">${r.count} shift${r.count === 1 ? "" : "s"}</span>
+            </div>
+            <strong style="color:${i === 0 ? "var(--emerald)" : "var(--text)"};font-size:0.92rem;">£${r.hr.toFixed(2)}/hr</strong>
+          </div>
+        `).join("");
       }
 
-      list.className = "";
-      list.innerHTML = shifts.map(s => {
-        const net = s.pay - s.expenses;
-        const hr = s.hours > 0 ? net / s.hours : 0;
-        return `
-          <div class="shift-item">
-            <div>
-              <strong>${s.platform}</strong> • ${s.date}
-              <div class="shift-meta">${s.hours}h • ${s.miles} mi • £${s.pay.toFixed(2)} gross • £${hr.toFixed(2)}/hr net</div>
+      // Recent Shifts
+      const list = document.getElementById("shiftList");
+      if (!shifts.length) {
+        list.className = "empty-state";
+        list.textContent = "No shifts logged yet.";
+      } else {
+        list.className = "";
+        list.innerHTML = shifts.map(x => {
+          const net = x.pay - x.expense;
+          const hr = x.hours > 0 ? net / x.hours : 0;
+          const gpsHtml = x.gps ? `<span style="color:var(--sky);font-size:0.68rem;">• GPS</span>` : "";
+          const ulezHtml = x.ulez ? `<span style="color:var(--amber);font-size:0.68rem;">• ULEZ</span>` : "";
+          const stopsHtml = x.stops > 0 ? ` • ${x.stops} stops` : "";
+          return `
+            <div class="shift-item">
+              <div class="shift-main">
+                <div class="shift-top">
+                  <span class="platform-tag">${x.platform}</span>
+                  <span class="shift-date">${x.date}</span>
+                  ${gpsHtml}
+                  ${ulezHtml}
+                </div>
+                <div class="shift-meta">${x.hours}h • ${x.miles} mi${stopsHtml} • £${x.expense.toFixed(2)} cost</div>
+              </div>
+              <div class="shift-right">
+                <div class="shift-money">
+                  <div class="shift-net">£${net.toFixed(2)}</div>
+                  <div class="shift-hr">£${hr.toFixed(2)}/hr</div>
+                </div>
+                <button type="button" class="icon-btn" onclick="deleteShift(${x.id})" aria-label="Delete shift">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                </button>
+              </div>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <strong class="green">£${net.toFixed(2)}</strong>
-              <button class="del-btn" onclick="deleteShift(${s.id})">✕</button>
-            </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      }
     }
 
+    /* Shareable Earnings Card */
+    function openShareCard() {
+      const shifts = loadShifts();
+      const today = new Date().toISOString().split("T")[0];
+      const todayShifts = shifts.filter(x => x.date === today);
+      const target = todayShifts.length ? todayShifts : (shifts.length ? [shifts[0]] : []);
+      const label = todayShifts.length ? `Today • ${today}` : (shifts.length ? `Latest Shift • ${shifts[0].date}` : "No Shifts Yet");
+
+      const net = target.reduce((a, x) => a + (x.pay - x.expense), 0);
+      const hours = target.reduce((a, x) => a + x.hours, 0);
+      const stops = target.reduce((a, x) => a + (x.stops || 0), 0);
+      const miles = target.reduce((a, x) => a + x.miles, 0);
+
+      document.getElementById("shareDateLabel").textContent = label;
+      document.getElementById("shareNet").textContent = `£${net.toFixed(2)}`;
+      document.getElementById("shareHr").textContent = `£${(hours > 0 ? net / hours : 0).toFixed(2)}`;
+      document.getElementById("shareStops").textContent = `${stops}`;
+      document.getElementById("shareMiles").textContent = `${miles.toFixed(0)} mi`;
+      document.getElementById("shareModal").classList.add("open");
+    }
+
+    function closeShareCard() {
+      document.getElementById("shareModal").classList.remove("open");
+    }
+
+    /* Exports */
     function exportCSV() {
       const shifts = loadShifts();
       if (!shifts.length) {
-        alert("No shifts to export yet.");
+        showToast("No shifts to export yet", "error");
         return;
       }
-      const header = "Date,Platform,Hours,Gross Pay (£),Fuel/Parking (£),Net Profit (£),Hourly Net (£),Business Miles\n";
-      const rows = shifts.map(s => {
-        const net = (s.pay - s.expenses).toFixed(2);
-        const hr = s.hours > 0 ? ((s.pay - s.expenses) / s.hours).toFixed(2) : "0.00";
-        return `${s.date},${s.platform},${s.hours},${s.pay.toFixed(2)},${s.expenses.toFixed(2)},${net},${hr},${s.miles}`;
+      const header = "Date,Platform,Hours,Gross Pay (£),Fuel/EV/Other (£),Wear Reserve (£),Net Profit (£),Hourly Net (£),Business Miles,Stops,GPS\n";
+      const rows = shifts.map(x => {
+        const net = (x.pay - x.expense).toFixed(2);
+        const hr = x.hours > 0 ? ((x.pay - x.expense) / x.hours).toFixed(2) : "0.00";
+        const gps = x.gps ? `"${x.gps.lat}, ${x.gps.lng}"` : "";
+        return `${x.date},${x.platform},${x.hours},${x.pay.toFixed(2)},${x.expense.toFixed(2)},${(x.wear || 0).toFixed(2)},${net},${hr},${x.miles},${x.stops || 0},${gps}`;
       }).join("\n");
 
       const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "uk-courier-hmrc-2026-27.csv";
+      a.download = "uk-courier-hmrc-2026-27-pro.csv";
       a.click();
       URL.revokeObjectURL(url);
+      showToast("CSV downloaded", "success");
     }
 
-    render();
+    function printSummary() {
+      const shifts = loadShifts();
+      const totalPay = shifts.reduce((a, x) => a + x.pay, 0);
+      const totalExpenses = shifts.reduce((a, x) => a + x.expense, 0);
+      const totalMiles = shifts.reduce((a, x) => a + x.miles, 0);
+      const netProfit = totalPay - totalExpenses;
+      const hmrc = calcHmrcAllowance(totalMiles);
+
+      document.getElementById("printArea").innerHTML = `
+        <div class="p-header">
+          <h2 style="margin:0;">UK Courier Tax Summary (2026/27)</h2>
+          <p style="margin:4px 0 0;color:#6b7280;font-size:13px;">Generated ${new Date().toLocaleDateString("en-GB")} • HMRC Rates: 55p/mi (first 10,000 mi), 25p/mi after</p>
+        </div>
+        <div class="p-grid">
+          <div class="p-box"><small>Gross Earnings</small><strong>£${totalPay.toFixed(2)}</strong></div>
+          <div class="p-box"><small>Fuel / EV / Expenses</small><strong>£${totalExpenses.toFixed(2)}</strong></div>
+          <div class="p-box"><small>Net Profit</small><strong>£${netProfit.toFixed(2)}</strong></div>
+          <div class="p-box"><small>HMRC Mileage Claim</small><strong>£${hmrc.toFixed(2)}</strong></div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Platform</th>
+              <th>Hours</th>
+              <th>Miles</th>
+              <th>Stops</th>
+              <th>Gross (£)</th>
+              <th>Expenses (£)</th>
+              <th>Net (£)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${shifts.map(x => `
+              <tr>
+                <td>${x.date}</td>
+                <td>${x.platform}</td>
+                <td>${x.hours}</td>
+                <td>${x.miles}</td>
+                <td>${x.stops || 0}</td>
+                <td>${x.pay.toFixed(2)}</td>
+                <td>${x.expense.toFixed(2)}</td>
+                <td>${(x.pay - x.expense).toFixed(2)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+      window.print();
+    }
+
+    /* Init */
+    document.getElementById("s-date").value = new Date().toISOString().split("T")[0];
+    applySettingsToUI();
+    renderStats();
   </script>
 </body>
 </html>
